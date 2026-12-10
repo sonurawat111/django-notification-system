@@ -1,0 +1,103 @@
+ <!DOCTYPE html>
+<html>
+<head>
+    <title>Web Push Test</title>
+
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+</head>
+<body>
+
+    <h2>Web Push Notification Test</h2>
+	<input
+    type="password"
+    id="authToken"
+    placeholder="Enter Django Login API Token"
+/>
+
+    <button id="subscribeBtn">Allow Notifications</button>
+
+    <p id="status">Not subscribed yet.</p>
+
+    <script>
+        
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+
+OneSignalDeferred.push(async function(OneSignal) {
+
+    await OneSignal.init({
+        appId: "{{ onesignal_app_id }}"
+    });
+
+    const button = document.getElementById("subscribeBtn");
+    const status = document.getElementById("status");
+
+    button.addEventListener("click", async function() {
+
+        try {
+            status.innerText = "Subscribing...";
+
+            await OneSignal.User.PushSubscription.optIn();
+
+            let subscriptionId = null;
+
+            for (let i = 0; i < 15; i++) {
+                subscriptionId = OneSignal.User.PushSubscription.id;
+
+                if (subscriptionId) break;
+
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+
+            if (!subscriptionId) {
+                status.innerText = "Subscription ID not found";
+                return;
+            }
+
+            // Django Login API Token
+            const authToken = document.getElementById("authToken").value;
+
+            if (!authToken) {
+                status.innerText = "Please enter Django API Token";
+                return;
+            }
+
+            // Save subscription in Django database
+            const response = await fetch("/api/push/subscribe/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Token " + authToken
+                },
+                body: JSON.stringify({
+                    subscription_id: subscriptionId
+                })
+            });
+
+            const result = await response.json();
+
+            console.log("Django API Response:", result);
+
+            if (response.ok) {
+                status.innerText = "Push subscription saved successfully!";
+            } else {
+                status.innerText = "Error: " + JSON.stringify(result);
+            }
+
+        } catch (error) {
+            console.error("Error:", error);
+            status.innerText = "Error: " + error.message;
+        }
+
+    });
+
+});
+
+
+
+
+    </script>
+
+</body>
+</html>
+
+
