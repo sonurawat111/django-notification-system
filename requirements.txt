@@ -28,3 +28,5 @@ tzdata==2026.6
 urllib3==2.8.0
 yarl==1.25.1
 gunicorn
+dj-database-url
+psycopg2-binary
