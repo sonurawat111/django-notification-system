@@ -128,7 +128,7 @@ const loadLogs = async () => {
   // Logout
   const handleLogout = async () => {
     try {
-      await api.post("auth/logout/");
+      await api.post("api/auth/logout/");
     } catch (err) {
       console.error("Logout API Error:", err);
     } finally {
